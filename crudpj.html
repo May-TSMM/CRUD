@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>User Management System</title>
+        <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 420px;
+        }
+        h2 {
+            text-align: center;
+            color: #2563eb;
+        }
+        label {
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #2563eb;
+            color: white;
+        }
+        .action-btn {
+            border: none;
+            padding: 5px 8px;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .edit-btn {
+            background: #22c55e;
+        }
+        .edit-btn:hover {
+            background: #16a34a;
+        }
+        .delete-btn {
+            background: #f87171;
+        }
+        .delete-btn:hover {
+            background: #ef4444;
+        }
+        </style>
+    </head>
+    <body>
+
+        <div class="container">
+                <h2>👥 User Management System</h2>
+
+                <label>Name:</label>
+                <input type="text" id="name" placeholder="E.g., John Doe">
+
+                <label>Email:</label>
+                <input type="email" id="email" placeholder="example@mail.com">
+
+                <button id="saveBtn" onclick="saveUser()">💾 Save</button>
+
+                <h3 style="margin-top: 25px; text-align: center;">👤 User List</h3>
+                <table>
+                <thead>
+                    <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="userTable"></tbody>
+                </table>
+            </div>
+
+        <script>
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            let editIndex = null;
+
+            function displayUsers() {
+            const table = document.getElementById('userTable');
+            table.innerHTML = "";
+            users.forEach((user, index) => {
+                table.innerHTML += `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>
+                    <button class="action-btn edit-btn" onclick="editUser(${index})">Edit</button>
+                    <button class="action-btn delete-btn" onclick="deleteUser(${index})">Delete</button>
+                    </td>
+                </tr>`;
+            });
+            }
+
+            function saveUser() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            if (!name || !email) {
+                alert("Please fill in both fields!");
+                return;
+            }
+
+            if (editIndex === null) {
+                // Add new user
+                users.push({ name, email });
+            } else {
+                // Update existing user
+                users[editIndex] = { name, email };
+                editIndex = null;
+                document.getElementById('saveBtn').innerText = "💾 Save";
+            }
+
+            localStorage.setItem('users', JSON.stringify(users));
+            displayUsers();
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            }
+
+            function editUser(index) {
+            const user = users[index];
+            document.getElementById('name').value = user.name;
+            document.getElementById('email').value = user.email;
+            document.getElementById('saveBtn').innerText = "✅ Update";
+            editIndex = index;
+            }
+
+            function deleteUser(index) {
+            users.splice(index, 1);
+            localStorage.setItem('users', JSON.stringify(users));
+            displayUsers();
+            }
+
+            displayUsers();
+        </script>
+
+    </body>
+</html>
